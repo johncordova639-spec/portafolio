@@ -59,8 +59,10 @@
     $("probCat").textContent = p.cat || "";
     $("probNombre").textContent = p.nombre || "";
     $("probPrecio").textContent = typeof dinero === "function" ? dinero(p.precio) : "$" + p.precio;
+    if (window.tianaOpina) window.tianaOpina(p, !!(typeof cara !== "undefined" && cara.url));
   }
   window.probadorActualizar = construir;
+  window.probadorActual = () => lista[idx];
 
   $("probPrev").addEventListener("click", () => ir(idx - 1));
   $("probNext").addEventListener("click", () => ir(idx + 1));
@@ -125,6 +127,7 @@
       $("probZoom").value = Math.max(60, Math.min(260, Math.round(cara.zoom)));
       pintarCara();
       if (typeof mostrarToast === "function") mostrarToast("✓ FOTO LISTA: ARRÁSTRALA PARA ACOMODARLA");
+      if (window.tianaOpina && lista[idx]) window.tianaOpina(lista[idx], true);
     } catch (e) { if (typeof mostrarToast === "function") mostrarToast("NO SE PUDO LEER ESA FOTO"); }
   });
   $("probZoom").addEventListener("input", () => { cara.zoom = Number($("probZoom").value); pintarCara(); });

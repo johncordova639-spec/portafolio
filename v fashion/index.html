@@ -168,6 +168,25 @@
         </div>
         <p class="prob-privado">🔒 Tu foto no se sube a internet: se queda solo en tu dispositivo.</p>
       </div>
+      <div class="tiana-caja">
+        <div class="tiana-cabeza">
+          <span class="tiana-avatar" aria-hidden="true">T</span>
+          <div><strong>Tiana · tu asesora de estilo</strong><small>Te dice cómo te queda cada outfit</small></div>
+          <button class="tiana-voz" id="tianaVoz" type="button" aria-pressed="false">🔈 Activar voz</button>
+        </div>
+        <div class="tiana-cortes" role="group" aria-label="Para quién es">
+          <span>Para:</span>
+          <button type="button" data-genero="mujer" class="activo">Mujer</button>
+          <button type="button" data-genero="hombre">Hombre</button>
+        </div>
+        <div class="tiana-cortes" role="group" aria-label="Cómo te gusta que te quede">
+          <span>¿Cómo te gusta que te quede?</span>
+          <button type="button" data-corte="ajustado">Ajustado</button>
+          <button type="button" data-corte="normal" class="activo">Normal</button>
+          <button type="button" data-corte="oversize">Oversize</button>
+        </div>
+        <p class="tiana-dice" id="tianaDice" aria-live="polite"></p>
+      </div>
       <button class="btn-primary" id="probVer" type="button">Ver y agregar al carrito →</button>
       <p class="prob-nota">Vista aproximada para que te hagas una idea; el color y el corte reales pueden variar un poco.</p>
     </div>
@@ -433,6 +452,7 @@
   <script src="vyj-firebase.js"></script>
   <script src="script.js"></script>
   <script src="probador.js"></script>
+  <script src="tiana-voz.js"></script>
   <script src="cuenta.js"></script>
 </body>
 </html>
