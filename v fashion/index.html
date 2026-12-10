@@ -105,6 +105,14 @@
     </div>
     <div class="probador-escena" id="probEscena">
       <div class="pasillo" id="pasillo" aria-hidden="true"><div class="pasillo-mundo" id="pasilloMundo"></div></div>
+      <div class="modelo-real" id="modeloReal" hidden>
+        <img id="modeloImg" alt=""/>
+        <span class="modelo-sombra"></span>
+      </div>
+      <div class="vitrina" id="vitrina" hidden>
+        <img id="vitrinaImg" alt=""/>
+        <span class="vitrina-base"></span>
+      </div>
       <svg class="maniqui" id="maniqui" viewBox="0 0 300 640" role="img" aria-label="Modelo con la prenda elegida">
         <defs>
           <clipPath id="cpCorta"><path d="M128,110 C112,116 96,114 84,124 C72,134 70,150 68,172 L64,224 L93,230 L95,222 L97,300 C99,330 96,350 96,362 L204,362 C204,350 201,330 203,300 L205,222 L207,230 L236,224 L232,172 C230,150 228,134 216,124 C204,114 188,116 172,110 C166,123 134,123 128,110 Z"/></clipPath>
@@ -159,15 +167,7 @@
     </div>
     <div class="probador-panel">
       <div class="prob-info"><span class="prob-cat" id="probCat"></span><strong id="probNombre"></strong><b id="probPrecio"></b></div>
-      <div class="prob-cara">
-        <label class="btn-secondary prob-subir">📷 Subir foto de tu cara<input type="file" id="probFoto" accept="image/*" capture="user" hidden/></label>
-        <div class="prob-ajuste" id="probAjuste" hidden>
-          <label>Tamaño <input type="range" id="probZoom" min="60" max="260" value="120"/></label>
-          <span class="prob-tip">Arrastra la cara sobre la cabeza para acomodarla.</span>
-          <button class="prob-quitar" id="probQuitar" type="button">Quitar foto</button>
-        </div>
-        <p class="prob-privado">🔒 Tu foto no se sube a internet: se queda solo en tu dispositivo.</p>
-      </div>
+
       <div class="tiana-caja">
         <div class="tiana-cabeza">
           <span class="tiana-avatar" aria-hidden="true">T</span>

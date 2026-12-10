@@ -49,6 +49,14 @@
             <div id="fColores"></div>
             <button class="btn sec chico" type="button" id="fAddColor">+ Color</button>
           </div>
+          <div class="modelos">
+            <span class="lbl">Fotos con modelo para el probador (opcional) · se les quita el fondo solas</span>
+            <div class="modelos-fila">
+              <div class="modelo-zona" data-genero="mujer"><img alt="" hidden/><span>👩 Modelo mujer<br><small>Foto de cuerpo entero</small></span><input type="file" accept="image/jpeg,image/png,image/webp"/><button type="button" class="m-quitar" hidden>Quitar</button></div>
+              <div class="modelo-zona" data-genero="hombre"><img alt="" hidden/><span>👨 Modelo hombre<br><small>Foto de cuerpo entero</small></span><input type="file" accept="image/jpeg,image/png,image/webp"/><button type="button" class="m-quitar" hidden>Quitar</button></div>
+            </div>
+            <p class="sub" id="mEstado"></p>
+          </div>
           <label class="check"><input type="checkbox" id="fActivo" checked/> Visible en la tienda</label>
           <p class="err" id="fErr"></p>
           <div class="acciones">

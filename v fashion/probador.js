@@ -2,7 +2,7 @@
 //  V y J Confecciones · Probador virtual
 //  - Un pasillo 3D con las prendas colgadas: al deslizar (dedo, mouse, rueda o flechas) se avanza a otra prenda.
 //  - El maniquí se "pone" la prenda elegida (la foto del producto recortada con la forma de la prenda).
-//  - El cliente puede subir una foto de su cara: se ajusta sobre la cabeza y NO sale de su dispositivo.
+//  - Si la prenda tiene foto con modelo real (sin fondo), se muestra al modelo en el pasillo; si no, la prenda en una vitrina.
 // ============================================================
 (function () {
   const $ = (s) => document.getElementById(s);
@@ -59,7 +59,8 @@
     $("probCat").textContent = p.cat || "";
     $("probNombre").textContent = p.nombre || "";
     $("probPrecio").textContent = typeof dinero === "function" ? dinero(p.precio) : "$" + p.precio;
-    if (window.tianaOpina) window.tianaOpina(p, !!(typeof cara !== "undefined" && cara.url));
+    mostrarModelo(p);
+    if (window.tianaOpina) window.tianaOpina(p, false);
   }
   window.probadorActualizar = construir;
   window.probadorActual = () => lista[idx];
@@ -72,7 +73,7 @@
   // Deslizar con el dedo o el mouse sobre la escena
   const escena = $("probEscena");
   let x0 = null, t0 = 0;
-  escena.addEventListener("pointerdown", (e) => { if (e.target.closest("#cabezaZona, .prob-flecha")) return; x0 = e.clientX; t0 = Date.now(); });
+  escena.addEventListener("pointerdown", (e) => { if (e.target.closest(".prob-flecha")) return; x0 = e.clientX; t0 = Date.now(); });
   window.addEventListener("pointerup", (e) => {
     if (x0 == null) return;
     const dx = e.clientX - x0; x0 = null;
@@ -90,71 +91,37 @@
   escena.tabIndex = 0;
   escena.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") ir(idx + 1); if (e.key === "ArrowLeft") ir(idx - 1); });
 
-  // ---------- Foto de la cara (solo en el dispositivo) ----------
-  const cara = { url: null, w: 0, h: 0, zoom: 110, cx: 150, cy: 58 };
-  function pintarCara() {
-    const el = $("caraImg");
-    if (!cara.url) { el.removeAttribute("href"); $("probAjuste").hidden = true; return; }
-    const r = cara.w / cara.h, alto = cara.zoom, ancho = alto * r;
-    el.setAttribute("href", cara.url);
-    el.setAttribute("width", ancho); el.setAttribute("height", alto);
-    el.setAttribute("x", cara.cx - ancho / 2); el.setAttribute("y", cara.cy - alto / 2);
-    $("probAjuste").hidden = false;
+  // ---------- Modelo real (fotos con modelo que sube el administrador, ya sin fondo) ----------
+  const cacheModelo = {};
+  let generoModelo = "mujer";
+  function db() { try { const a = window.vyjApp && window.vyjApp(); return a ? a.firestore() : null; } catch (e) { return null; } }
+  async function fotoModelo(id, genero) {
+    const k = id + "_" + genero;
+    if (k in cacheModelo) return cacheModelo[k];
+    const d = db(); if (!d) return (cacheModelo[k] = null);
+    try { const s = await d.doc("modelos/" + k).get(); cacheModelo[k] = s.exists ? s.data().img : null; }
+    catch (e) { cacheModelo[k] = null; }
+    return cacheModelo[k];
   }
-  $("probFoto").addEventListener("change", async () => {
-    const f = $("probFoto").files[0]; $("probFoto").value = "";
-    if (!f || !/^image\//.test(f.type)) return;
-    try {
-      const bmp = await createImageBitmap(f);
-      const k = Math.min(1, 700 / Math.max(bmp.width, bmp.height));
-      const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-      cara.url = c.toDataURL("image/jpeg", 0.9); cara.w = c.width; cara.h = c.height;
-      cara.zoom = 110; cara.cx = 150; cara.cy = 58;
-      // Si el navegador sabe detectar caras, centra la cara automáticamente.
-      if ("FaceDetector" in window) {
-        try {
-          const caras = await new window.FaceDetector({ fastMode: true }).detect(c);
-          if (caras[0]) {
-            const b = caras[0].boundingBox, escala = 66 / b.height; // la cara ocupa ~66 px de alto en la cabeza
-            cara.zoom = c.height * escala;
-            cara.cx = 150 - (b.x + b.width / 2 - c.width / 2) * escala;
-            cara.cy = 60 - (b.y + b.height / 2 - c.height / 2) * escala;
-          }
-        } catch (e) { /* sin detección: se ajusta a mano */ }
-      }
-      tonoPiel(c);
-      $("probZoom").value = Math.max(60, Math.min(260, Math.round(cara.zoom)));
-      pintarCara();
-      if (typeof mostrarToast === "function") mostrarToast("✓ FOTO LISTA: ARRÁSTRALA PARA ACOMODARLA");
-      if (window.tianaOpina && lista[idx]) window.tianaOpina(lista[idx], true);
-    } catch (e) { if (typeof mostrarToast === "function") mostrarToast("NO SE PUDO LEER ESA FOTO"); }
-  });
-  $("probZoom").addEventListener("input", () => { cara.zoom = Number($("probZoom").value); pintarCara(); });
-  $("probQuitar").addEventListener("click", () => { cara.url = null; pintarCara(); tonoPiel(null); });
-  // Iguala el color de piel del modelo (cuello, brazos, manos) con el de la foto, para que se vea natural.
-  function tonoPiel(c) {
-    const set = (a, b, d) => { $("piel1").setAttribute("stop-color", a); $("piel2").setAttribute("stop-color", b); $("piel3").setAttribute("stop-color", d); };
-    if (!c) { set("#e8cdb0", "#c9a582", "#9c7a5c"); return; }
-    try {
-      const g = c.getContext("2d"), w = c.width, h = c.height;
-      const d = g.getImageData(Math.round(w * 0.35), Math.round(h * 0.45), Math.max(1, Math.round(w * 0.3)), Math.max(1, Math.round(h * 0.15))).data;
-      let r = 0, gg = 0, b = 0, n = 0;
-      for (let i = 0; i < d.length; i += 16) { const R = d[i], G = d[i + 1], B = d[i + 2]; if (R > 60 && R > B && R >= G - 10) { r += R; gg += G; b += B; n++; } }
-      if (n < 20) return;
-      r /= n; gg /= n; b /= n;
-      const hex = (k) => "#" + [r, gg, b].map((v) => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, "0")).join("");
-      set(hex(1.08), hex(0.95), hex(0.72));
-    } catch (e) { /* se queda el tono por defecto */ }
+  async function mostrarModelo(p) {
+    const pedida = p.id + generoModelo;
+    let img = await fotoModelo(p.id, generoModelo);
+    let gen = generoModelo;
+    if (!img) { const otro = generoModelo === "mujer" ? "hombre" : "mujer"; img = await fotoModelo(p.id, otro); gen = otro; }
+    if (!lista[idx] || lista[idx].id + generoModelo !== pedida) return; // el cliente ya pasó a otra prenda
+    const real = $("modeloReal"), vit = $("vitrina"), man = $("maniqui");
+    if (img) {
+      $("modeloImg").src = img; $("modeloImg").alt = `Modelo (${gen}) con ${p.nombre}`;
+      real.hidden = false; vit.hidden = true; man.style.display = "none";
+      real.classList.remove("entra"); void real.offsetWidth; real.classList.add("entra");
+    } else {
+      // Sin foto con modelo: la prenda se muestra en una vitrina elegante.
+      $("vitrinaImg").src = seguro(p.img); $("vitrinaImg").alt = p.nombre;
+      vit.hidden = false; real.hidden = true; man.style.display = "none";
+      vit.classList.remove("entra"); void vit.offsetWidth; vit.classList.add("entra");
+    }
   }
-  // Arrastrar la cara sobre la cabeza
-  const svg = $("maniqui");
-  let arr = null;
-  const aSvg = (e) => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) * 300 / r.width, y: (e.clientY - r.top) * 640 / r.height }; };
-  $("cabezaZona").addEventListener("pointerdown", (e) => { if (!cara.url) return; e.preventDefault(); e.stopPropagation(); const p = aSvg(e); arr = { x: p.x - cara.cx, y: p.y - cara.cy }; $("cabezaZona").setPointerCapture(e.pointerId); });
-  $("cabezaZona").addEventListener("pointermove", (e) => { if (!arr) return; const p = aSvg(e); cara.cx = p.x - arr.x; cara.cy = p.y - arr.y; pintarCara(); });
-  $("cabezaZona").addEventListener("pointerup", () => { arr = null; });
-  $("cabezaZona").style.touchAction = "none";
+  window.probadorGenero = (g) => { generoModelo = g === "hombre" ? "hombre" : "mujer"; if (lista[idx]) mostrarModelo(lista[idx]); };
 
   construir();
 })();

@@ -90,6 +90,7 @@
   }));
   document.querySelectorAll(".tiana-cortes [data-genero]").forEach((b) => b.addEventListener("click", () => {
     genero = b.dataset.genero;
+    if (window.probadorGenero) window.probadorGenero(genero);
     document.querySelectorAll(".tiana-cortes [data-genero]").forEach((x) => x.classList.toggle("activo", x === b));
     ultimo = ""; opinar(window.probadorActual && window.probadorActual(), false);
   }));

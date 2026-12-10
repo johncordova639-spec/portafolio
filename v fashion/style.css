@@ -1233,3 +1233,13 @@ body {
 .tiana-cortes button.activo { border-color: var(--gold); color: var(--gold); }
 .tiana-dice { font-size: .95rem; color: var(--white); line-height: 1.6; min-height: 3em; }
 @media (max-width: 600px) { .tiana-cabeza { flex-wrap: wrap; } .tiana-voz { width: 100%; } }
+/* ---- MODELO REAL / VITRINA ---- */
+.modelo-real, .vitrina { position: absolute; left: 50%; bottom: 0; height: 94%; transform: translateX(-50%); z-index: 2; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+.modelo-real[hidden], .vitrina[hidden] { display: none; }
+.modelo-real img { height: 100%; width: auto; max-width: 70vw; object-fit: contain; filter: drop-shadow(0 18px 28px rgba(0,0,0,.55)) brightness(1.02) contrast(1.03); position: relative; z-index: 1; }
+.modelo-sombra { position: absolute; bottom: 10px; left: 50%; width: 60%; height: 26px; transform: translateX(-50%); background: radial-gradient(ellipse, rgba(0,0,0,.7), transparent 70%); }
+.vitrina { height: 78%; bottom: 7%; flex-direction: column; align-items: center; }
+.vitrina img { max-height: 88%; max-width: min(380px, 72vw); object-fit: cover; border-radius: 18px; border: 1px solid var(--gold); box-shadow: 0 0 60px rgba(200,169,110,.25), 0 25px 40px rgba(0,0,0,.6); }
+.vitrina-base { width: 230px; height: 14px; margin-top: 18px; border-radius: 50%; background: radial-gradient(ellipse, rgba(200,169,110,.55), transparent 70%); }
+.entra { animation: entra .55s cubic-bezier(.2,.7,.2,1); }
+@keyframes entra { from { opacity: 0; transform: translateX(-50%) translateY(18px) scale(.97); } to { opacity: 1; transform: translateX(-50%); } }
