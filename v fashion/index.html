@@ -58,7 +58,7 @@
         <div class="hero-stats">
           <div class="stat"><strong>+500</strong><span>CLIENTES</span></div>
           <div class="stat-divider"></div>
-          <div class="stat"><strong>5</strong><span>DISEÑOS</span></div>
+          <div class="stat"><strong id="statDisenos">5</strong><span>DISEÑOS</span></div>
           <div class="stat-divider"></div>
           <div class="stat"><strong>100%</strong><span>PREMIUM</span></div>
         </div>
@@ -91,144 +91,7 @@
       <h2>NUESTRA <span>COLECCIÓN</span></h2>
     </div>
 
-    <div class="productos-grid" id="productosGrid">
-
-      <!-- CARD 1 -->
-      <div class="prod-card" data-id="1">
-        <div class="prod-card-inner" id="card1">
-          <div class="prod-card-face">
-            <div class="prod-img-wrap">
-              <img src="img/prenda1.png" alt="Sweatshirt Kaoru Hana"/>
-              <div class="prod-shine" id="shine1"></div>
-              <span class="prod-num">01</span>
-              <span class="prod-badge">SWEATSHIRT</span>
-            </div>
-            <div class="prod-info">
-              <div>
-                <p class="prod-nombre">Kaoru Hana — Birthday</p>
-                <p class="prod-precio">$39.99</p>
-              </div>
-              <div class="prod-footer">
-                <div class="prod-colores">
-                  <span class="mini-color" style="background:#f5f0e8"></span>
-                  <span class="mini-color" style="background:#1a1a1a"></span>
-                </div>
-                <button class="prod-ver-btn" onclick="abrirModal(1)">VER →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARD 2 -->
-      <div class="prod-card" data-id="2">
-        <div class="prod-card-inner" id="card2">
-          <div class="prod-card-face">
-            <div class="prod-img-wrap">
-              <img src="img/prenda2.png" alt="Hoodie Gojo"/>
-              <div class="prod-shine" id="shine2"></div>
-              <span class="prod-num">02</span>
-              <span class="prod-badge">HOODIE</span>
-            </div>
-            <div class="prod-info">
-              <div>
-                <p class="prod-nombre">Hoodie Gojo — Oversize</p>
-                <p class="prod-precio">$34.99</p>
-              </div>
-              <div class="prod-footer">
-                <div class="prod-colores">
-                  <span class="mini-color" style="background:#1a1a1a"></span>
-                  <span class="mini-color" style="background:#2d2d2d"></span>
-                </div>
-                <button class="prod-ver-btn" onclick="abrirModal(2)">VER →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARD 3 -->
-      <div class="prod-card" data-id="3">
-        <div class="prod-card-inner" id="card3">
-          <div class="prod-card-face">
-            <div class="prod-img-wrap">
-              <img src="img/prenda3.png" alt="Hoodie Toji Fushiguro"/>
-              <div class="prod-shine" id="shine3"></div>
-              <span class="prod-num">03</span>
-              <span class="prod-badge">HOODIE</span>
-            </div>
-            <div class="prod-info">
-              <div>
-                <p class="prod-nombre">Toji Fushiguro — Buzo</p>
-                <p class="prod-precio">$34.99</p>
-              </div>
-              <div class="prod-footer">
-                <div class="prod-colores">
-                  <span class="mini-color" style="background:#1a1a1a"></span>
-                  <span class="mini-color" style="background:#3d2040"></span>
-                </div>
-                <button class="prod-ver-btn" onclick="abrirModal(3)">VER →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARD 4 -->
-      <div class="prod-card" data-id="4">
-        <div class="prod-card-inner" id="card4">
-          <div class="prod-card-face">
-            <div class="prod-img-wrap">
-              <img src="img/prenda4.png" alt="Tee Sanji"/>
-              <div class="prod-shine" id="shine4"></div>
-              <span class="prod-num">04</span>
-              <span class="prod-badge">T-SHIRT</span>
-            </div>
-            <div class="prod-info">
-              <div>
-                <p class="prod-nombre">Tee Sanji — One Piece</p>
-                <p class="prod-precio">$22.99</p>
-              </div>
-              <div class="prod-footer">
-                <div class="prod-colores">
-                  <span class="mini-color" style="background:#1a1a1a"></span>
-                  <span class="mini-color" style="background:#c8a800"></span>
-                </div>
-                <button class="prod-ver-btn" onclick="abrirModal(4)">VER →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- CARD 5 -->
-      <div class="prod-card" data-id="5">
-        <div class="prod-card-inner" id="card5">
-          <div class="prod-card-face">
-            <div class="prod-img-wrap">
-              <img src="img/prenda5.png" alt="Tee Zero Two"/>
-              <div class="prod-shine" id="shine5"></div>
-              <span class="prod-num">05</span>
-              <span class="prod-badge">T-SHIRT</span>
-            </div>
-            <div class="prod-info">
-              <div>
-                <p class="prod-nombre">Tee Zero Two — DITF</p>
-                <p class="prod-precio">$22.99</p>
-              </div>
-              <div class="prod-footer">
-                <div class="prod-colores">
-                  <span class="mini-color" style="background:#1a1a1a"></span>
-                  <span class="mini-color" style="background:#8b0000"></span>
-                </div>
-                <button class="prod-ver-btn" onclick="abrirModal(5)">VER →</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
+    <div class="productos-grid" id="productosGrid"></div>
   </section>
 
   <!-- NOSOTROS -->
@@ -422,6 +285,9 @@
   <!-- TOAST -->
   <div class="gesture-toast" id="gestureToast"></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

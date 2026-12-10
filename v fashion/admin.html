@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex"/>
+  <title>Administrador · V y J Confecciones</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+  <header class="top">
+    <a href="index.html" class="logo">◈ V y J <strong>CONFECCIONES</strong></a>
+    <div class="top-der"><span id="quien"></span><button class="btn sec" id="salir" hidden>Cerrar sesión</button></div>
+  </header>
+
+  <!-- INICIAR SESIÓN -->
+  <section class="caja login" id="vistaLogin">
+    <h1>Administrador</h1>
+    <p class="sub">Entra para subir y editar los productos de la tienda.</p>
+    <form id="formLogin" autocomplete="on">
+      <label>Usuario <input id="lUsuario" autocomplete="username" required/></label>
+      <label>Contraseña <input id="lClave" type="password" autocomplete="current-password" required/></label>
+      <p class="err" id="lErr"></p>
+      <button class="btn" type="submit" id="lBtn">Entrar</button>
+    </form>
+  </section>
+
+  <!-- PANEL -->
+  <main id="vistaPanel" hidden>
+    <section class="caja">
+      <div class="fila-tit"><h2 id="fTitulo">Nuevo producto</h2><button class="btn sec" id="fNuevo" type="button" hidden>+ Nuevo</button></div>
+      <form id="formProd">
+        <div class="foto-zona" id="fotoZona">
+          <img id="fPrev" alt="" hidden/>
+          <span id="fotoTxt">📷 Toca para elegir la foto<br><small>JPG, PNG o WEBP · se ajusta sola</small></span>
+          <input type="file" id="fFoto" accept="image/jpeg,image/png,image/webp"/>
+        </div>
+        <div class="campos">
+          <label>Nombre <input id="fNombre" maxlength="60" required placeholder="Ej. Hoodie Gojo — Oversize"/></label>
+          <div class="dos">
+            <label>Precio ($) <input id="fPrecio" type="number" min="0" max="9999" step="0.01" required placeholder="34.99"/></label>
+            <label>Tipo <select id="fCat"><option>HOODIE</option><option>SWEATSHIRT</option><option>T-SHIRT</option><option>BUZO</option><option>CHAQUETA</option><option>PANTALÓN</option><option>ACCESORIO</option></select></label>
+          </div>
+          <label>Descripción <textarea id="fDesc" maxlength="400" rows="3" placeholder="Tela, estampado, detalles…"></textarea></label>
+          <label>Tallas <input id="fTallas" maxlength="60" value="S, M, L, XL, XXL"/></label>
+          <div class="colores">
+            <span class="lbl">Colores</span>
+            <div id="fColores"></div>
+            <button class="btn sec chico" type="button" id="fAddColor">+ Color</button>
+          </div>
+          <label class="check"><input type="checkbox" id="fActivo" checked/> Visible en la tienda</label>
+          <p class="err" id="fErr"></p>
+          <div class="acciones">
+            <button class="btn" type="submit" id="fGuardar">Guardar producto</button>
+            <button class="btn peligro" type="button" id="fBorrar" hidden>Eliminar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="caja">
+      <h2>Productos en la tienda</h2>
+      <div id="lista" class="lista"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

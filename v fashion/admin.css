@@ -1,0 +1,46 @@
+:root{--bg:#0a0a0a;--card:#141410;--gold:#c8a96e;--beige2:#c8b99a;--white:#f5f0e8;--gray:#8a8070;--border:rgba(200,169,110,.18);--rojo:#e5484d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--white);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,10,10,.92);backdrop-filter:blur(10px);z-index:5}
+.logo{color:var(--white);text-decoration:none;letter-spacing:2px;white-space:nowrap}.logo strong{color:var(--gold)}
+.top-der{display:flex;align-items:center;gap:.8rem;font-size:.85rem;color:var(--gray)}
+main{max-width:1000px;margin:0 auto;padding:1.5rem;display:grid;gap:1.5rem}
+.caja{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.5rem}
+.login{max-width:380px;margin:4rem auto}
+h1{font-size:1.6rem;margin-bottom:.3rem}h2{font-size:1.1rem;letter-spacing:.1em;margin-bottom:1rem}
+.sub{color:var(--gray);margin-bottom:1.2rem;font-size:.9rem}
+form{display:grid;gap:.9rem}
+#formProd{grid-template-columns:260px 1fr;gap:1.4rem}
+label{display:grid;gap:.35rem;font-size:.8rem;color:var(--gray);letter-spacing:.05em}
+input,select,textarea{background:#0d0d0a;border:1px solid var(--border);border-radius:10px;color:var(--white);padding:.7rem .8rem;font:inherit;font-size:.95rem}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.campos{display:grid;gap:.9rem;align-content:start}
+.btn{background:linear-gradient(135deg,var(--gold),var(--beige2));color:#0a0a0a;border:none;border-radius:50px;padding:.8rem 1.4rem;font:inherit;font-weight:700;letter-spacing:.05em;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.sec{background:transparent;color:var(--white);border:1px solid var(--border)}
+.btn.peligro{background:transparent;color:var(--rojo);border:1px solid rgba(229,72,77,.5)}
+.btn.chico{padding:.4rem .9rem;font-size:.8rem}
+.err{color:var(--rojo);font-size:.85rem;min-height:1em}
+.foto-zona{position:relative;border:1.5px dashed var(--border);border-radius:14px;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--gray);overflow:hidden;cursor:pointer}
+.foto-zona:hover{border-color:var(--gold)}
+.foto-zona img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.foto-zona input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.foto-zona small{font-size:.75rem}
+.colores{display:grid;gap:.5rem}.lbl{font-size:.8rem;color:var(--gray)}
+#fColores{display:grid;gap:.5rem}
+.color-fila{display:grid;grid-template-columns:48px 1fr 36px;gap:.5rem;align-items:center}
+.color-fila input[type=color]{padding:0;height:40px;width:48px;border-radius:8px}
+.color-fila button{background:none;border:none;color:var(--gray);font-size:1.1rem;cursor:pointer}
+.check{display:flex;align-items:center;gap:.5rem;font-size:.9rem;color:var(--white)}
+.acciones{display:flex;gap:.8rem;flex-wrap:wrap}
+.fila-tit{display:flex;justify-content:space-between;align-items:center}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem}
+.item{background:#0d0d0a;border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .2s}
+.item:hover{border-color:var(--gold)}
+.item img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.item div{padding:.7rem}.item strong{display:block;font-size:.85rem}.item span{color:var(--gold);font-size:.85rem}
+.item.oculto{opacity:.45}.item em{display:block;font-size:.7rem;color:var(--gray);font-style:normal}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(150%);background:#1c1c16;border:1px solid var(--border);padding:.8rem 1.4rem;border-radius:50px;transition:transform .3s;z-index:20}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:720px){#formProd{grid-template-columns:1fr}.foto-zona{max-width:260px;margin:0 auto;width:100%}.logo{font-size:.9rem}}

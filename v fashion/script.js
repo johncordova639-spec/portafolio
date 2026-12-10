@@ -1,7 +1,8 @@
 // ============================================================
 // DATOS PRODUCTOS
 // ============================================================
-const productos = {
+// Productos de ejemplo: se muestran si aún no hay conexión con la base de datos.
+let productos = {
   1: {
     nombre: "Kaoru Hana — Birthday",
     precio: 39.99,
@@ -127,7 +128,7 @@ drawParticles();
 // ============================================================
 // CARDS 3D — EFECTO MOUSE
 // ============================================================
-document.querySelectorAll(".prod-card").forEach((card, i) => {
+function vincularTarjeta(card) {
   const inner = card.querySelector(".prod-card-inner");
   const shine = card.querySelector(".prod-shine");
 
@@ -152,7 +153,7 @@ document.querySelectorAll(".prod-card").forEach((card, i) => {
     inner.style.transform = "rotateY(0deg) rotateX(0deg) scale(1)";
     if (shine) shine.style.opacity = "0";
   });
-});
+}
 
 // ============================================================
 // HERO CARDS — PARALLAX MOUSE
@@ -175,11 +176,10 @@ if (heroCards) {
 // ============================================================
 // TALLAS
 // ============================================================
-document.querySelectorAll(".talla-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".talla-btn").forEach((b) => b.classList.remove("activa"));
-    btn.classList.add("activa");
-  });
+document.getElementById("tallasWrap").addEventListener("click", (e) => {
+  const btn = e.target.closest(".talla-btn"); if (!btn) return;
+  document.querySelectorAll(".talla-btn").forEach((b) => b.classList.remove("activa"));
+  btn.classList.add("activa");
 });
 
 // ============================================================
@@ -199,20 +199,23 @@ function abrirModal(id) {
   colorActual = p.colores[0];
   const overlay = document.getElementById("modalOverlay");
 
-  document.getElementById("modalImgSrc").src  = p.img;
+  document.getElementById("modalImgSrc").src  = srcSeguro(p.img);
   document.getElementById("modalImgSrc").alt  = p.nombre;
   document.getElementById("modalNombre").textContent = p.nombre;
   document.getElementById("modalPrecio").textContent = dinero(p.precio);
   document.getElementById("modalCat").textContent    = p.cat;
   document.getElementById("modalDesc").textContent   = p.desc;
 
+  const tallas = p.tallas || ["S", "M", "L", "XL", "XXL"];
+  const tw = document.getElementById("tallasWrap");
+  tw.innerHTML = tallas.map((t, i) => `<button class="talla-btn${i === 0 ? " activa" : ""}">${esc(t)}</button>`).join("");
   const coloresDiv = document.getElementById("modalColores");
   coloresDiv.innerHTML = "";
   p.colores.forEach((c) => {
     const span = document.createElement("span");
     span.className = "color-circulo" + (c === colorActual ? " activo" : "");
-    span.style.background = c;
-    span.title = "Elegir este color";
+    span.style.background = colorSeguro(c);
+    span.title = nombreColor(p, c);
     span.addEventListener("click", () => {
       colorActual = c;
       coloresDiv.querySelectorAll(".color-circulo").forEach((x) => x.classList.remove("activo"));
@@ -238,8 +241,51 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") cerrarModal();
 });
 
+// ============================================================
+// CATÁLOGO: se dibuja desde los datos (y desde la base de datos si está conectada)
+// ============================================================
+function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function srcSeguro(u) { u = String(u || ""); return /^(data:image\/(png|jpe?g|webp);base64,|img\/|https:\/\/)/i.test(u) ? u : "img/prenda1.png"; }
+function colorSeguro(c) { return /^#[0-9a-f]{6}$/i.test(String(c)) ? c : "#1a1a1a"; }
+function pintarCatalogo() {
+  const grid = document.getElementById("productosGrid");
+  const ids = Object.keys(productos);
+  grid.innerHTML = ids.map((id, i) => {
+    const p = productos[id];
+    return `<div class="prod-card" data-id="${esc(id)}"><div class="prod-card-inner"><div class="prod-card-face">
+      <div class="prod-img-wrap"><img src="${esc(srcSeguro(p.img))}" alt="${esc(p.nombre)}" loading="lazy"/><div class="prod-shine"></div>
+        <span class="prod-num">${String(i + 1).padStart(2, "0")}</span><span class="prod-badge">${esc(p.cat)}</span></div>
+      <div class="prod-info"><div><p class="prod-nombre">${esc(p.nombre)}</p><p class="prod-precio">${dinero(p.precio)}</p></div>
+        <div class="prod-footer"><div class="prod-colores">${(p.colores || []).slice(0, 4).map((c) => `<span class="mini-color" style="background:${colorSeguro(c)}"></span>`).join("")}</div>
+          <button class="prod-ver-btn" data-ver="${esc(id)}">VER →</button></div></div>
+    </div></div></div>`;
+  }).join("") || '<p class="carrito-vacio">Pronto subiremos nuevos productos.</p>';
+  grid.querySelectorAll(".prod-card").forEach(vincularTarjeta);
+  const st = document.getElementById("statDisenos"); if (st) st.textContent = ids.length;
+}
+document.getElementById("productosGrid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-ver]"); if (b) abrirModal(b.dataset.ver);
+});
+pintarCatalogo();
+// Productos reales desde la base de datos (los sube el administrador).
+(function cargarDesdeBase() {
+  if (!window.firebase || !window.VYJ_FIREBASE || !window.VYJ_FIREBASE.projectId) return;
+  try {
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.VYJ_FIREBASE);
+    app.firestore().collection("productos").where("activo", "==", true).onSnapshot((snap) => {
+      if (snap.empty) return; // sin productos subidos: se quedan los de ejemplo
+      const lista = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.orden || 0) - (b.orden || 0));
+      productos = {};
+      lista.forEach((p) => { productos[p.id] = { nombre: p.nombre, precio: Number(p.precio) || 0, cat: p.cat || "PRENDA", desc: p.desc || "", img: p.img, colores: (p.colores || []).filter((c) => /^#[0-9a-f]{6}$/i.test(c)), coloresNombres: p.coloresNombres || [], tallas: p.tallas && p.tallas.length ? p.tallas : null }; });
+      carrito = carrito.filter((it) => productos[it.id]);
+      pintarCatalogo(); pintarCarrito();
+    }, () => {});
+  } catch (e) { /* si falla, quedan los productos de ejemplo */ }
+})();
+
 // Agregar al carrito
 const NOMBRE_COLOR = { "#f5f0e8": "Blanco hueso", "#1a1a1a": "Negro", "#2d2d2d": "Gris oscuro", "#3d2040": "Morado", "#c8a800": "Mostaza", "#8b0000": "Vino" };
+function nombreColor(p, c) { const i = (p.colores || []).indexOf(c); return (p.coloresNombres && p.coloresNombres[i]) || NOMBRE_COLOR[c] || "Color elegido"; }
 function tallaActual() { const b = document.querySelector(".talla-btn.activa"); return b ? b.textContent.trim() : "M"; }
 function pintarCarrito() {
   const lista = document.getElementById("carritoLista");
@@ -251,9 +297,9 @@ function pintarCarrito() {
       const p = productos[it.id];
       const row = document.createElement("div");
       row.className = "carrito-item";
-      row.innerHTML = `<img src="${p.img}" alt=""/><div class="ci-info"><strong></strong><span></span></div><b>${dinero(p.precio)}</b><button class="ci-quitar" aria-label="Quitar">✕</button>`;
+      row.innerHTML = `<img src="${esc(srcSeguro(p.img))}" alt=""/><div class="ci-info"><strong></strong><span></span></div><b>${dinero(p.precio)}</b><button class="ci-quitar" aria-label="Quitar">✕</button>`;
       row.querySelector("strong").textContent = p.nombre;
-      row.querySelector("span").textContent = `Talla ${it.talla} · ${NOMBRE_COLOR[it.color] || "Color elegido"}`;
+      row.querySelector("span").textContent = `Talla ${it.talla} · ${nombreColor(p, it.color)}`;
       row.querySelector(".ci-quitar").addEventListener("click", () => { carrito.splice(i, 1); pintarCarrito(); });
       lista.appendChild(row);
     });
@@ -268,7 +314,7 @@ document.getElementById("carritoOverlay").addEventListener("click", (e) => { if 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarCarrito(); });
 document.getElementById("btnPedir").addEventListener("click", () => {
   if (!carrito.length) { mostrarToast("TU CARRITO ESTÁ VACÍO"); return; }
-  const lineas = carrito.map((it, i) => `${i + 1}. ${productos[it.id].nombre} — Talla ${it.talla}, ${NOMBRE_COLOR[it.color] || "color elegido"} — ${dinero(productos[it.id].precio)}`);
+  const lineas = carrito.map((it, i) => `${i + 1}. ${productos[it.id].nombre} — Talla ${it.talla}, ${nombreColor(productos[it.id], it.color)} — ${dinero(productos[it.id].precio)}`);
   const total = dinero(carrito.reduce((t, it) => t + productos[it.id].precio, 0));
   const msg = `Hola V y J Confecciones, quiero hacer este pedido:\n${lineas.join("\n")}\nTotal: ${total}`;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
