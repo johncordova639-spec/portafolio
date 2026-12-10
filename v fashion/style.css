@@ -1144,7 +1144,7 @@ body {
 .pie nav { display: flex; gap: 1.4rem; flex-wrap: wrap; }
 .pie a { color: var(--beige2); text-decoration: none; }
 .pie a:hover { color: var(--gold); }
-.cookies-aviso { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 1300; max-width: 720px; margin: 0 auto; display: flex; gap: 1rem; align-items: center; background: #16160f; border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.cookies-aviso { position: fixed; left: 1rem; right: 1rem; bottom: 1rem; z-index: 1100; max-width: 720px; margin: 0 auto; display: flex; gap: 1rem; align-items: center; background: #16160f; border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.2rem; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
 .cookies-aviso[hidden] { display: none; }
 .cookies-aviso p { font-size: .82rem; color: var(--beige2); }
 .cookies-aviso a { color: var(--gold); }
