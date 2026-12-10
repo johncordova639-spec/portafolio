@@ -3,32 +3,32 @@
 // ============================================================
 const productos = {
   1: {
-    nombre: "Sweatshirt Manga — Luffy",
-    precio: "$29.990",
+    nombre: "Kaoru Hana — Birthday",
+    precio: 39.99,
     cat: "SWEATSHIRT",
-    desc: "Sweatshirt oversized con estampado manga de Luffy. Tela 100% algodón premium, gramaje 380g.",
+    desc: "Sweatshirt oversized con arte de Kaoru Hana edición cumpleaños. Tela 100% algodón premium, gramaje 380g.",
     img: "img/prenda1.png",
     colores: ["#f5f0e8", "#1a1a1a"],
   },
   2: {
-    nombre: "Hoodie Gojo — Hands",
-    precio: "$34.990",
+    nombre: "Hoodie Gojo — Oversize",
+    precio: 34.99,
     cat: "HOODIE",
-    desc: "Hoodie con diseño exclusivo de Gojo rodeado de manos. Fleece interior suave, capucha doble capa.",
+    desc: "Hoodie oversize con diseño exclusivo de Gojo. Fleece interior suave, capucha doble capa.",
     img: "img/prenda2.png",
     colores: ["#1a1a1a", "#2d2d2d"],
   },
   3: {
-    nombre: "Hoodie Kaeruko — Birthday",
-    precio: "$34.990",
+    nombre: "Toji Fushiguro — Buzo",
+    precio: 34.99,
     cat: "HOODIE",
-    desc: "Hoodie edición especial Kaeruko x Crunchyroll. Estampado full back en alta definición.",
+    desc: "Buzo con estampado full back de Toji Fushiguro en alta definición. Fleece interior y puños reforzados.",
     img: "img/prenda3.png",
     colores: ["#1a1a1a", "#3d2040"],
   },
   4: {
     nombre: "Tee Sanji — One Piece",
-    precio: "$22.990",
+    precio: 22.99,
     cat: "T-SHIRT",
     desc: "Camiseta oversized con ilustración de Sanji en modo Ifrit Jambe. 100% algodón ring-spun.",
     img: "img/prenda4.png",
@@ -36,13 +36,15 @@ const productos = {
   },
   5: {
     nombre: "Tee Zero Two — DITF",
-    precio: "$22.990",
+    precio: 22.99,
     cat: "T-SHIRT",
     desc: "Camiseta con arte de Zero Two de Darling in the FranXX. Estampado DTF resistente al lavado.",
     img: "img/prenda5.png",
     colores: ["#1a1a1a", "#8b0000"],
   },
 };
+const WHATSAPP = "593995301328";
+const dinero = (n) => "$" + Number(n).toFixed(2);
 
 // ============================================================
 // CURSOR PERSONALIZADO
@@ -183,16 +185,20 @@ document.querySelectorAll(".talla-btn").forEach((btn) => {
 // ============================================================
 // MODAL
 // ============================================================
-let carritoCount = 0;
+let carrito = [];        // { id, talla, color }
+let productoActual = null;
+let colorActual = null;
 
 function abrirModal(id) {
   const p   = productos[id];
+  productoActual = id;
+  colorActual = p.colores[0];
   const overlay = document.getElementById("modalOverlay");
 
   document.getElementById("modalImgSrc").src  = p.img;
   document.getElementById("modalImgSrc").alt  = p.nombre;
   document.getElementById("modalNombre").textContent = p.nombre;
-  document.getElementById("modalPrecio").textContent = p.precio;
+  document.getElementById("modalPrecio").textContent = dinero(p.precio);
   document.getElementById("modalCat").textContent    = p.cat;
   document.getElementById("modalDesc").textContent   = p.desc;
 
@@ -200,8 +206,14 @@ function abrirModal(id) {
   coloresDiv.innerHTML = "";
   p.colores.forEach((c) => {
     const span = document.createElement("span");
-    span.className = "color-circulo";
+    span.className = "color-circulo" + (c === colorActual ? " activo" : "");
     span.style.background = c;
+    span.title = "Elegir este color";
+    span.addEventListener("click", () => {
+      colorActual = c;
+      coloresDiv.querySelectorAll(".color-circulo").forEach((x) => x.classList.remove("activo"));
+      span.classList.add("activo");
+    });
     coloresDiv.appendChild(span);
   });
 
@@ -223,9 +235,44 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Agregar al carrito
+const NOMBRE_COLOR = { "#f5f0e8": "Blanco hueso", "#1a1a1a": "Negro", "#2d2d2d": "Gris oscuro", "#3d2040": "Morado", "#c8a800": "Mostaza", "#8b0000": "Vino" };
+function tallaActual() { const b = document.querySelector(".talla-btn.activa"); return b ? b.textContent.trim() : "M"; }
+function pintarCarrito() {
+  const lista = document.getElementById("carritoLista");
+  document.getElementById("carritoBadge").textContent = carrito.length;
+  if (!carrito.length) { lista.innerHTML = '<p class="carrito-vacio">Tu carrito está vacío.</p>'; }
+  else {
+    lista.innerHTML = "";
+    carrito.forEach((it, i) => {
+      const p = productos[it.id];
+      const row = document.createElement("div");
+      row.className = "carrito-item";
+      row.innerHTML = `<img src="${p.img}" alt=""/><div class="ci-info"><strong></strong><span></span></div><b>${dinero(p.precio)}</b><button class="ci-quitar" aria-label="Quitar">✕</button>`;
+      row.querySelector("strong").textContent = p.nombre;
+      row.querySelector("span").textContent = `Talla ${it.talla} · ${NOMBRE_COLOR[it.color] || "Color elegido"}`;
+      row.querySelector(".ci-quitar").addEventListener("click", () => { carrito.splice(i, 1); pintarCarrito(); });
+      lista.appendChild(row);
+    });
+  }
+  document.getElementById("carritoTotal").textContent = dinero(carrito.reduce((t, it) => t + productos[it.id].precio, 0));
+}
+function abrirCarrito() { pintarCarrito(); document.getElementById("carritoOverlay").classList.add("activo"); document.body.style.overflow = "hidden"; }
+function cerrarCarrito() { document.getElementById("carritoOverlay").classList.remove("activo"); document.body.style.overflow = ""; }
+document.getElementById("btnCarrito").addEventListener("click", abrirCarrito);
+document.getElementById("carritoCerrar").addEventListener("click", cerrarCarrito);
+document.getElementById("carritoOverlay").addEventListener("click", (e) => { if (e.target.id === "carritoOverlay") cerrarCarrito(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarCarrito(); });
+document.getElementById("btnPedir").addEventListener("click", () => {
+  if (!carrito.length) { mostrarToast("TU CARRITO ESTÁ VACÍO"); return; }
+  const lineas = carrito.map((it, i) => `${i + 1}. ${productos[it.id].nombre} — Talla ${it.talla}, ${NOMBRE_COLOR[it.color] || "color elegido"} — ${dinero(productos[it.id].precio)}`);
+  const total = dinero(carrito.reduce((t, it) => t + productos[it.id].precio, 0));
+  const msg = `Hola V y J Confecciones, quiero hacer este pedido:\n${lineas.join("\n")}\nTotal: ${total}`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+});
 document.getElementById("btnAgregar").addEventListener("click", () => {
-  carritoCount++;
-  document.getElementById("carritoBadge").textContent = carritoCount;
+  if (!productoActual) return;
+  carrito.push({ id: productoActual, talla: tallaActual(), color: colorActual });
+  pintarCarrito();
   mostrarToast("✓ AGREGADO AL CARRITO");
   cerrarModal();
 });

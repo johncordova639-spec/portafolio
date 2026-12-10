@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>V Fasion — Anime Streetwear</title>
+  <title>V y J Confecciones — Anime Streetwear</title>
+  <meta name="description" content="V y J Confecciones: prendas de anime de edición limitada, hechas en Ecuador. Envíos a todo el país."/>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
 </head>
@@ -20,14 +21,14 @@
   <nav class="navbar" id="navbar">
     <a href="#" class="logo">
       <span class="logo-icon">◈</span>
-      Vero<strong>,J STORE</strong>
+      V y J <strong>CONFECCIONES</strong>
     </a>
     <ul class="nav-links">
       <li><a href="#coleccion">Colección</a></li>
       <li><a href="#nosotros">Nosotros</a></li>
       <li><a href="#contacto">Contacto</a></li>
     </ul>
-    <button class="btn-carrito" id="btnCarrito">
+    <button class="btn-carrito" id="btnCarrito" aria-label="Ver carrito">
       🛒 <span class="carrito-badge" id="carritoBadge">0</span>
     </button>
   </nav>
@@ -40,7 +41,7 @@
 
     <div class="hero-scene">
       <div class="hero-content">
-        <span class="hero-badge">✦ NUEVA COLECCIÓN 2025</span>
+        <span class="hero-badge">✦ NUEVA COLECCIÓN 2026</span>
         <div class="hero-title">
           <span class="line-1">ANIME</span>
           <span class="line-2">STREETWEAR</span>
@@ -63,13 +64,13 @@
       <!-- HERO CARDS 3D -->
       <div class="hero-cards-3d" id="heroCards">
         <div class="hero-card-float" style="--i:0">
-          <img src="img/prenda1.png" alt="Sweatshirt Manga"/>
+          <img src="img/prenda1.png" alt="Sweatshirt Kaoru Hana"/>
         </div>
         <div class="hero-card-float" style="--i:1">
           <img src="img/prenda2.png" alt="Hoodie Gojo"/>
         </div>
         <div class="hero-card-float" style="--i:2">
-          <img src="img/prenda3.png" alt="Hoodie Kaeruko"/>
+          <img src="img/prenda3.png" alt="Hoodie Toji Fushiguro"/>
         </div>
       </div>
     </div>
@@ -94,7 +95,7 @@
         <div class="prod-card-inner" id="card1">
           <div class="prod-card-face">
             <div class="prod-img-wrap">
-              <img src="img/prenda1.png" alt="Hoddie Manga"/>
+              <img src="img/prenda1.png" alt="Sweatshirt Kaoru Hana"/>
               <div class="prod-shine" id="shine1"></div>
               <span class="prod-num">01</span>
               <span class="prod-badge">SWEATSHIRT</span>
@@ -205,7 +206,7 @@
               <img src="img/prenda5.png" alt="Tee Zero Two"/>
               <div class="prod-shine" id="shine5"></div>
               <span class="prod-num">05</span>
-              <span class="prod-badge">Camiseta</span>
+              <span class="prod-badge">T-SHIRT</span>
             </div>
             <div class="prod-info">
               <div>
@@ -233,7 +234,7 @@
       <div class="nosotros-badge">◈ NUESTRA HISTORIA</div>
       <h2 class="nosotros-titulo">DESDE <span>2016</span><br/>VISTIENDO TU PASIÓN</h2>
       <p class="nosotros-desc">
-        Somos <strong>BuzoStore</strong>, una tienda ecuatoriana nacida en 2016 con una sola misión:
+        Somos <strong>V y J Confecciones</strong>, una tienda ecuatoriana nacida en 2016 con una sola misión:
         llevar el arte del anime a las calles. Cada prenda que diseñamos es una obra
         de edición limitada, creada con materiales premium y estampados de alta
         definición que no se desvanecen con el tiempo.
@@ -246,7 +247,7 @@
       </p>
       <div class="nosotros-stats">
         <div class="nos-stat">
-          <strong>+8</strong>
+          <strong>+10</strong>
           <span>AÑOS DE EXPERIENCIA</span>
         </div>
         <div class="nos-stat">
@@ -397,6 +398,22 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- CARRITO -->
+  <div class="carrito-overlay" id="carritoOverlay">
+    <aside class="carrito-panel" role="dialog" aria-label="Tu carrito">
+      <div class="carrito-head">
+        <h3>TU CARRITO</h3>
+        <button class="modal-x carrito-x" id="carritoCerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="carrito-lista" id="carritoLista"></div>
+      <div class="carrito-pie">
+        <div class="carrito-total"><span>TOTAL</span><strong id="carritoTotal">$0.00</strong></div>
+        <button class="btn-agregar" id="btnPedir">PEDIR POR WHATSAPP</button>
+        <p class="carrito-nota">Te confirmamos disponibilidad, envío y forma de pago por WhatsApp.</p>
+      </div>
+    </aside>
   </div>
 
   <!-- TOAST -->
