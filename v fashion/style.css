@@ -1150,3 +1150,8 @@ body {
 .cookies-aviso a { color: var(--gold); }
 .cookies-aviso .btn-primary { border: none; cursor: pointer; font: inherit; white-space: nowrap; padding: .7rem 1.3rem; }
 @media (max-width: 640px) { .pie { padding: 1.5rem; justify-content: center; text-align: center; } .cookies-aviso { flex-direction: column; text-align: center; } }
+.registro-botones { display: flex; flex-direction: column; gap: .6rem; }
+.registro-botones .btn-secondary { cursor: pointer; font: inherit; background: transparent; white-space: nowrap; }
+.registro-botones [hidden] { display: none; }
+.reg-cambio { margin-top: 1rem; text-align: center; font-size: .85rem; color: var(--beige2); }
+.reg-cambio a { color: var(--gold); }

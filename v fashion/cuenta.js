@@ -27,32 +27,40 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrar(); });
 
   if (!app || !firebase.auth) {
-    $("#btnRegistro").addEventListener("click", () => { abrir(); $("#regErr1").textContent = "El registro estará disponible muy pronto."; $("#btnGoogle").disabled = true; });
+    ["#btnRegistro", "#btnIngresar"].forEach((id) => $(id).addEventListener("click", () => { abrir(); $("#regErr1").textContent = "El registro estará disponible muy pronto."; $("#btnGoogle").disabled = true; }));
     return;
   }
   const auth = app.auth(), db = app.firestore();
   auth.languageCode = "es";
 
   function pintarCta() {
-    const t = $("#regTexto"), b = $("#btnRegistro");
+    const t = $("#regTexto"), b = $("#btnRegistro"), b2 = $("#btnIngresar");
+    const linea = (titulo, texto) => { t.innerHTML = ""; const s1 = document.createElement("strong"); s1.textContent = titulo; const s2 = document.createElement("span"); s2.textContent = texto; t.append(s1, s2); };
     if (estado.admin) {
-      t.innerHTML = "<strong>✦ Sesión de administrador</strong><span>Desde el panel subes productos, cambias precios y fijas el descuento para clientes.</span>";
-      b.textContent = "Ir al panel →"; b.dataset.modo = "panel";
+      linea("✦ Sesión de administrador", "Desde el panel subes productos, cambias precios y fijas el descuento para clientes.");
+      b.textContent = "Ir al panel →"; b.dataset.modo = "panel"; b2.textContent = "Cerrar sesión"; b2.dataset.modo = "salir";
     } else if (estado.user && estado.perfil) {
       const d = estado.descuento;
-      t.innerHTML = "";
-      const s1 = document.createElement("strong"); s1.textContent = `✦ Hola, ${estado.perfil.nombre.split(" ")[0]}`;
-      const s2 = document.createElement("span"); s2.textContent = d > 0 ? `Tienes ${d} % de descuento en tus pedidos: se aplica solo en tu carrito.` : "Tu cuenta está lista. Te avisaremos de nuestras próximas promociones.";
-      t.append(s1, s2); b.textContent = "Cerrar sesión"; b.dataset.modo = "salir";
+      linea(`✦ Hola, ${estado.perfil.nombre.split(" ")[0]}`, d > 0 ? `Tienes ${d} % de descuento en tus pedidos: se aplica solo en tu carrito.` : "Tu cuenta está lista. Te avisaremos de nuestras próximas promociones.");
+      b.textContent = "Mis datos"; b.dataset.modo = "completar"; b2.textContent = "Cerrar sesión"; b2.dataset.modo = "salir";
     } else if (estado.user) {
-      t.innerHTML = "<strong>✦ Completa tu registro</strong><span>Solo falta tu nombre y tu WhatsApp para activar tus descuentos.</span>";
-      b.textContent = "Completar →"; b.dataset.modo = "completar";
+      linea("✦ Completa tu registro", "Solo falta tu nombre y tu WhatsApp para activar tus descuentos.");
+      b.textContent = "Completar →"; b.dataset.modo = "completar"; b2.textContent = "Cerrar sesión"; b2.dataset.modo = "salir";
     } else {
-      t.innerHTML = "<strong>✦ Regístrate y accede a descuentos</strong><span>Crea tu cuenta gratis con Google y recibe precios especiales en tus pedidos.</span>";
-      b.textContent = "Registrarme →"; b.dataset.modo = "entrar";
+      linea("✦ Regístrate y accede a descuentos", "Crea tu cuenta gratis con Google y recibe precios especiales en tus pedidos. ¿Ya te registraste? Ingresa con la misma cuenta.");
+      b.textContent = "Registrarme →"; b.dataset.modo = "entrar"; b2.textContent = "Ya tengo cuenta · Ingresar"; b2.dataset.modo = "ingresar";
     }
     $("#navAdmin").hidden = !estado.admin;
+    $("#navCuentaTxt").textContent = estado.user ? "Mi cuenta" : "Ingresar";
   }
+  function paso1(ingresar) {
+    $("#regPaso1").hidden = false; $("#regPaso2").hidden = true; $("#regErr1").textContent = "";
+    $("#regTitulo").textContent = ingresar ? "INGRESA A TU CUENTA" : "CREA TU CUENTA";
+    $("#regSub").innerHTML = ingresar ? "Entra con la <strong>misma cuenta de Google</strong> con la que te registraste." : "Regístrate para acceder a <strong>descuentos exclusivos</strong> en tus pedidos.";
+    $("#regCambio").innerHTML = ingresar ? '¿Aún no tienes cuenta? <a href="#" data-cambio="registro">Regístrate</a>' : '¿Ya tienes cuenta? <a href="#" data-cambio="ingresar">Ingresa</a>';
+    abrir();
+  }
+  $("#regCambio").addEventListener("click", (e) => { const a = e.target.closest("[data-cambio]"); if (!a) return; e.preventDefault(); paso1(a.dataset.cambio === "ingresar"); });
   function mostrarPaso2() {
     $("#regPaso1").hidden = true; $("#regPaso2").hidden = false;
     $("#regNombre").value = (estado.perfil && estado.perfil.nombre) || (estado.user && estado.user.displayName) || "";
@@ -60,15 +68,16 @@
     $("#regAcepta").checked = !!estado.perfil;
   }
 
-  $("#btnRegistro").addEventListener("click", () => {
-    const modo = $("#btnRegistro").dataset.modo;
+  function accion(modo) {
     if (modo === "salir") { auth.signOut(); return; }
     if (modo === "panel") { location.href = "admin.html"; return; }
-    $("#regErr1").textContent = ""; $("#regErr2").textContent = "";
-    if (modo === "completar") mostrarPaso2(); else { $("#regPaso1").hidden = false; $("#regPaso2").hidden = true; }
-    abrir();
-  });
-  $("#navCuenta").addEventListener("click", (e) => { e.preventDefault(); document.getElementById("registro").scrollIntoView({ behavior: "smooth", block: "center" }); });
+    $("#regErr2").textContent = "";
+    if (modo === "completar") { mostrarPaso2(); abrir(); }
+    else paso1(modo === "ingresar");
+  }
+  $("#btnRegistro").addEventListener("click", () => accion($("#btnRegistro").dataset.modo));
+  $("#btnIngresar").addEventListener("click", () => accion($("#btnIngresar").dataset.modo));
+  $("#navCuenta").addEventListener("click", (e) => { e.preventDefault(); if (estado.user) document.getElementById("registro").scrollIntoView({ behavior: "smooth", block: "center" }); else paso1(true); });
 
   $("#btnGoogle").addEventListener("click", async () => {
     $("#regErr1").textContent = "";
@@ -114,7 +123,9 @@
         db.doc("admins/" + user.uid).get().then((d) => d.exists, () => false),
       ]);
       estado.perfil = p && p.nombre && p.telefono ? p : null; estado.admin = a;
+      const abierto = $("#regOverlay").classList.contains("activo");
       if (!estado.perfil && !a) { mostrarPaso2(); abrir(); }
+      else if (abierto && !$("#regPaso1").hidden) { cerrar(); if (typeof mostrarToast === "function") mostrarToast(`✓ BIENVENIDO DE NUEVO${estado.perfil ? ", " + estado.perfil.nombre.split(" ")[0].toUpperCase() : ""}`); }
     }
     pintarCta(); refrescarCarrito();
   });
