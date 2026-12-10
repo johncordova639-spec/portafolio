@@ -44,7 +44,7 @@ let productos = {
     colores: ["#1a1a1a", "#8b0000"],
   },
 };
-const WHATSAPP = "593995301328";
+const WHATSAPP = "593981379696";
 const dinero = (n) => "$" + Number(n).toFixed(2);
 
 // ============================================================
