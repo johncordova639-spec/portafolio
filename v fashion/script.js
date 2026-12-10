@@ -167,7 +167,7 @@ if (heroCards) {
 
     heroCards.querySelectorAll(".hero-card-float").forEach((card, i) => {
       const depth = (i + 1) * 8;
-      card.style.transform += ` translate(${dx * depth}px, ${dy * depth}px)`;
+      card.style.translate = `${dx * depth}px ${dy * depth}px`; // propiedad aparte: no se acumula con la animación
     });
   });
 }
@@ -192,6 +192,10 @@ let colorActual = null;
 function abrirModal(id) {
   const p   = productos[id];
   productoActual = id;
+  // Cada producto se abre de frente, sin la rotación del anterior.
+  currentRot = 0;
+  imgModal.style.transform = "";
+  imgModal.style.animation = "";
   colorActual = p.colores[0];
   const overlay = document.getElementById("modalOverlay");
 
@@ -296,12 +300,15 @@ let dragging   = false;
 let startX     = 0;
 let currentRot = 0;
 
-visor.addEventListener("mousedown", (e) => {
+// Funciona con mouse y con el dedo (celular).
+visor.style.touchAction = "pan-y";
+visor.addEventListener("pointerdown", (e) => {
   dragging = true;
   startX   = e.clientX;
 });
-window.addEventListener("mouseup",  () => { dragging = false; });
-window.addEventListener("mousemove", (e) => {
+window.addEventListener("pointerup",     () => { dragging = false; });
+window.addEventListener("pointercancel", () => { dragging = false; });
+window.addEventListener("pointermove", (e) => {
   if (!dragging) return;
   const delta = e.clientX - startX;
   currentRot += delta * 0.5;
@@ -319,7 +326,7 @@ document.querySelectorAll(".video-card").forEach((card) => {
 
   // Hover → reproduce
   card.addEventListener("mouseenter", () => {
-    video.play();
+    video.play().catch(() => {});
     overlay.style.opacity = "0.4";
     playBtn.textContent   = "⏸";
   });
@@ -335,7 +342,21 @@ document.querySelectorAll(".video-card").forEach((card) => {
   card.addEventListener("click", () => {
     if (video.requestFullscreen)          video.requestFullscreen();
     else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
-    video.play();
     video.muted = false;
+    video.play().catch(() => {});
   });
 });
+// ============================================================
+// MENÚ EN CELULAR
+// ============================================================
+(function () {
+  const btn = document.getElementById("btnMenu"), links = document.querySelector(".nav-links");
+  if (!btn || !links) return;
+  const cerrar = () => { links.classList.remove("abierto"); btn.setAttribute("aria-expanded", "false"); btn.textContent = "☰"; };
+  btn.addEventListener("click", () => {
+    const abierto = links.classList.toggle("abierto");
+    btn.setAttribute("aria-expanded", String(abierto));
+    btn.textContent = abierto ? "✕" : "☰";
+  });
+  links.querySelectorAll("a").forEach((a) => a.addEventListener("click", cerrar));
+})();
