@@ -45,3 +45,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(150%);background:#1c1c16;border:1px solid var(--border);padding:.8rem 1.4rem;border-radius:50px;transition:transform .3s;z-index:20}
 .toast.show{transform:translateX(-50%) translateY(0)}
 @media(max-width:720px){#formProd{grid-template-columns:1fr}.foto-zona{max-width:260px;margin:0 auto;width:100%}.logo{font-size:.9rem}}
+.fila-desc{display:flex;gap:1rem;align-items:end;flex-wrap:wrap}.fila-desc label{max-width:220px}
+.tabla-wrap{overflow-x:auto}.tabla{width:100%;border-collapse:collapse;font-size:.85rem}
+.tabla th,.tabla td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid var(--border)}.tabla th{color:var(--gray);font-weight:600;font-size:.75rem;letter-spacing:.05em}
+.tabla a{color:var(--gold)}

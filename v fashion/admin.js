@@ -20,9 +20,9 @@
     $("#lBtn").disabled = true;
     return;
   }
-  const app = firebase.initializeApp(window.VYJ_FIREBASE);
+  const app = window.vyjApp();
   const auth = app.auth(), db = app.firestore();
-  let editando = null, fotoData = null, cancelar = null, cache = [];
+  let editando = null, fotoData = null, cancelar = null, cache = [], cancelarClientes = null;
 
   /* ---------- Sesión ---------- */
   $("#formLogin").addEventListener("submit", async (e) => {
@@ -39,6 +39,7 @@
 
   auth.onAuthStateChanged(async (user) => {
     if (cancelar) { cancelar(); cancelar = null; }
+    if (cancelarClientes) { cancelarClientes(); cancelarClientes = null; }
     if (!user) { $("#vistaLogin").hidden = false; $("#vistaPanel").hidden = true; $("#salir").hidden = true; $("#quien").textContent = ""; return; }
     const esAdmin = await db.doc("admins/" + user.uid).get().then((d) => d.exists, () => false);
     if (!esAdmin) { $("#lErr").textContent = "Esta cuenta no es administradora de la tienda."; await auth.signOut(); return; }
@@ -49,6 +50,20 @@
       cache = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.orden || 0) - (b.orden || 0));
       pintarLista();
     }, () => toast("No se pudo leer la lista de productos.", true));
+    db.doc("config/tienda").get().then((d) => { $("#dPct").value = (d.exists && d.data().descuentoRegistrados) || 0; }, () => {});
+    cancelarClientes = db.collection("clientes").orderBy("creado", "desc").limit(300).onSnapshot((snap) => {
+      $("#cTotal").textContent = `(${snap.size})`;
+      $("#cLista").innerHTML = snap.docs.map((d) => { const c = d.data(); const f = c.creado && c.creado.toDate ? c.creado.toDate().toLocaleDateString("es-EC") : "";
+        const tel = String(c.telefono || "").replace(/[^0-9+]/g, ""); const wa = tel.startsWith("0") ? "593" + tel.slice(1) : tel.replace("+", "");
+        return `<tr><td>${esc(c.nombre)}</td><td><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${esc(c.telefono)}</a></td><td>${esc(c.email)}</td><td>${esc(f)}</td></tr>`; }).join("") || '<tr><td colspan="4" class="sub">Aún no hay clientes registrados.</td></tr>';
+    }, () => {});
+  });
+  $("#formDesc").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const v = Math.round(Number($("#dPct").value));
+    if (!(v >= 0 && v <= 50)) { toast("El descuento debe estar entre 0 y 50 %.", true); return; }
+    try { await db.doc("config/tienda").set({ descuentoRegistrados: v }); toast(v ? `Descuento de ${v} % guardado ✔` : "Descuento desactivado."); }
+    catch (err) { toast("No se pudo guardar el descuento.", true); }
   });
 
   /* ---------- Lista ---------- */

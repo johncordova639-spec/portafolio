@@ -22,6 +22,27 @@ service cloud.firestore {
       allow create, update: if isAdmin() && productoOk();
       allow delete: if isAdmin();
     }
+    // Descuento para clientes registrados: lo ve cualquiera, lo cambia solo el administrador.
+    match /config/tienda {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.data.keys().hasOnly(['descuentoRegistrados'])
+        && request.resource.data.descuentoRegistrados is int
+        && request.resource.data.descuentoRegistrados >= 0 && request.resource.data.descuentoRegistrados <= 50;
+    }
+    // Clientes registrados: cada uno ve y edita solo su perfil; el administrador ve la lista.
+    match /clientes/{uid} {
+      function clienteOk() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['nombre', 'telefono', 'email', 'acepta', 'creado', 'actualizado'])
+          && d.nombre is string && d.nombre.size() >= 3 && d.nombre.size() <= 60
+          && d.telefono is string && d.telefono.matches('^[+]?[0-9]{9,15}$')
+          && d.email is string && (d.email == '' || d.email == request.auth.token.email)
+          && d.acepta == true;
+      }
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow create, update: if request.auth != null && request.auth.uid == uid && clienteOk();
+      allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+    }
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow list, write: if false; // la lista de administradores se cambia solo desde la consola / el script de instalación

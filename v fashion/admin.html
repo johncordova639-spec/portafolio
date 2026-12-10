@@ -60,8 +60,21 @@
     </section>
 
     <section class="caja">
+      <h2>Descuento para clientes registrados</h2>
+      <form id="formDesc" class="fila-desc">
+        <label>Porcentaje de descuento <input id="dPct" type="number" min="0" max="50" step="1" required/></label>
+        <button class="btn" type="submit">Guardar descuento</button>
+      </form>
+      <p class="sub" style="margin-top:.6rem">Se aplica solo en el carrito de quien inició sesión y completó sus datos. Pon 0 para desactivarlo.</p>
+    </section>
+
+    <section class="caja">
       <h2>Productos en la tienda</h2>
       <div id="lista" class="lista"></div>
+    </section>
+    <section class="caja">
+      <h2>Clientes registrados <span id="cTotal" class="sub"></span></h2>
+      <div class="tabla-wrap"><table class="tabla"><thead><tr><th>Nombre</th><th>WhatsApp</th><th>Correo</th><th>Desde</th></tr></thead><tbody id="cLista"></tbody></table></div>
     </section>
   </main>
 
@@ -70,7 +83,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="vyj-firebase.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

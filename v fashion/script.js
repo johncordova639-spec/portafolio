@@ -269,9 +269,8 @@ document.getElementById("productosGrid").addEventListener("click", (e) => {
 pintarCatalogo();
 // Productos reales desde la base de datos (los sube el administrador).
 (function cargarDesdeBase() {
-  if (!window.firebase || !window.VYJ_FIREBASE || !window.VYJ_FIREBASE.projectId) return;
   try {
-    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.VYJ_FIREBASE);
+    const app = window.vyjApp ? window.vyjApp() : null; if (!app) return;
     app.firestore().collection("productos").where("activo", "==", true).onSnapshot((snap) => {
       if (snap.empty) return; // sin productos subidos: se quedan los de ejemplo
       const lista = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).sort((a, b) => (a.orden || 0) - (b.orden || 0));
@@ -304,7 +303,19 @@ function pintarCarrito() {
       lista.appendChild(row);
     });
   }
-  document.getElementById("carritoTotal").textContent = dinero(carrito.reduce((t, it) => t + productos[it.id].precio, 0));
+  const t = totales();
+  const dz = document.getElementById("carritoDesc");
+  dz.hidden = !(t.pct > 0 && carrito.length);
+  dz.textContent = `Descuento de cliente registrado (${t.pct} %): −${dinero(t.desc)} · antes ${dinero(t.bruto)}`;
+  document.getElementById("carritoTotal").textContent = dinero(t.total);
+  const inv = document.getElementById("carritoInvita");
+  if (inv) inv.hidden = !!(t.pct > 0 || !window.VYJ_CUENTA || window.VYJ_CUENTA.resumen());
+}
+function totales() {
+  const bruto = Math.round(carrito.reduce((t, it) => t + productos[it.id].precio, 0) * 100) / 100;
+  const pct = window.VYJ_CUENTA ? window.VYJ_CUENTA.descuento() : 0;
+  const desc = Math.round(bruto * pct) / 100;
+  return { bruto, pct, desc, total: Math.round((bruto - desc) * 100) / 100 };
 }
 function abrirCarrito() { pintarCarrito(); document.getElementById("carritoOverlay").classList.add("activo"); document.body.style.overflow = "hidden"; }
 function cerrarCarrito() { document.getElementById("carritoOverlay").classList.remove("activo"); document.body.style.overflow = ""; }
@@ -315,8 +326,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarCarr
 document.getElementById("btnPedir").addEventListener("click", () => {
   if (!carrito.length) { mostrarToast("TU CARRITO ESTÁ VACÍO"); return; }
   const lineas = carrito.map((it, i) => `${i + 1}. ${productos[it.id].nombre} — Talla ${it.talla}, ${nombreColor(productos[it.id], it.color)} — ${dinero(productos[it.id].precio)}`);
-  const total = dinero(carrito.reduce((t, it) => t + productos[it.id].precio, 0));
-  const msg = `Hola V y J Confecciones, quiero hacer este pedido:\n${lineas.join("\n")}\nTotal: ${total}`;
+  const t = totales();
+  const cliente = window.VYJ_CUENTA ? window.VYJ_CUENTA.resumen() : "";
+  let msg = `Hola V y J Confecciones, quiero hacer este pedido:\n${lineas.join("\n")}`;
+  if (t.pct > 0) msg += `\nSubtotal: ${dinero(t.bruto)}\nDescuento cliente registrado (${t.pct} %): −${dinero(t.desc)}`;
+  msg += `\nTotal: ${dinero(t.total)}`;
+  if (cliente) msg += `\nCliente registrado: ${cliente}`;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
 });
 document.getElementById("btnAgregar").addEventListener("click", () => {
@@ -406,3 +421,4 @@ document.querySelectorAll(".video-card").forEach((card) => {
   });
   links.querySelectorAll("a").forEach((a) => a.addEventListener("click", cerrar));
 })();
+document.getElementById("carritoInvita").addEventListener("click", () => cerrarCarrito());

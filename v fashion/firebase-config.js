@@ -5,3 +5,5 @@ window.VYJ_FIREBASE = {
   projectId: "vyj-confecciones-121053",
   appId: "1:248872895269:web:8467e562d151dd02f5d0cc"
 };
+// Clave pública de reCAPTCHA Enterprise para App Check (protección contra bots). Vacía = desactivada.
+window.VYJ_APPCHECK = "6LfA3UMuAAAAAPkqqqSv3jZYKxE2AQquapWZXiqo";
