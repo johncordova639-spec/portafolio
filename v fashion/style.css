@@ -1155,3 +1155,68 @@ body {
 .registro-botones [hidden] { display: none; }
 .reg-cambio { margin-top: 1rem; text-align: center; font-size: .85rem; color: var(--beige2); }
 .reg-cambio a { color: var(--gold); }
+.reg-o { display: flex; align-items: center; gap: .8rem; margin: 1.1rem 0 .9rem; color: var(--gray); font-size: .78rem; }
+.reg-o::before, .reg-o::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+#regCorreo { display: grid; gap: .75rem; }
+#regCorreo label { display: grid; gap: .3rem; font-size: .78rem; color: var(--gray); letter-spacing: .05em; }
+#regCorreo label[hidden] { display: none; }
+#regCorreo input { background: #0d0d0a; border: 1px solid var(--border); border-radius: 10px; color: var(--white); padding: .75rem .8rem; font: inherit; }
+#regCorreo input:focus { outline: none; border-color: var(--gold); }
+.trampa { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.reg-olvido { color: var(--beige2); font-size: .78rem; text-align: center; }
+.reg-olvido[hidden] { display: none; }
+
+/* ---- PROBADOR VIRTUAL ---- */
+.probador { position: relative; z-index: 1; padding: 6rem 4rem 4rem; }
+.probador-escena { --sep: 330px; position: relative; height: 640px; max-width: 1100px; margin: 0 auto; border-radius: 24px; overflow: hidden; border: 1px solid var(--border); background: radial-gradient(ellipse at 50% 40%, #1d1b14 0%, #0a0a08 70%); touch-action: pan-y; user-select: none; outline: none; }
+.pasillo { position: absolute; inset: 0; perspective: 700px; perspective-origin: 50% 42%; overflow: hidden; }
+.pasillo-mundo { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.2,.7,.2,1); }
+.pas-suelo, .pas-techo { position: absolute; width: 900px; left: -450px; transform-origin: top center; transform: rotateX(-90deg); }
+.pas-suelo { top: 230px; background: repeating-linear-gradient(0deg, #17150f 0 118px, #2a2519 118px 120px), linear-gradient(#17150f, #0c0b08); }
+.pas-techo { top: -300px; background: repeating-linear-gradient(0deg, transparent 0 238px, rgba(200,169,110,.55) 238px 244px), #0c0b09; }
+.pas-pared { position: absolute; height: 530px; top: -300px; transform-origin: left center; transform: rotateY(90deg); background: repeating-linear-gradient(90deg, #13120d 0 258px, #1f1c14 258px 260px); }
+.pas-pared.izq { left: -450px; }
+.pas-pared.der { left: 450px; }
+.pas-percha { position: absolute; width: 200px; height: 270px; left: -100px; top: -165px; transition: transform .75s cubic-bezier(.2,.7,.2,1), filter .4s; filter: brightness(.55); cursor: pointer; }
+.pas-percha.izq { transform: translate3d(calc(var(--sep) * -1), 0, var(--z)) rotateY(55deg); }
+.pas-percha.der { transform: translate3d(var(--sep), 0, var(--z)) rotateY(-55deg); }
+.pas-percha.activa { filter: brightness(1.05) drop-shadow(0 0 25px rgba(200,169,110,.45)); }
+.pas-percha.izq.activa { transform: translate3d(calc(var(--sep) * -1), 0, var(--z)) rotateY(25deg); }
+.pas-percha.der.activa { transform: translate3d(var(--sep), 0, var(--z)) rotateY(-25deg); }
+.pas-percha img { width: 100%; height: 230px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); display: block; }
+.pas-percha em { display: block; margin-top: 6px; font-style: normal; font-size: .72rem; letter-spacing: .08em; color: var(--beige2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pas-gancho { position: absolute; top: -26px; left: 50%; width: 28px; height: 26px; margin-left: -14px; border: 3px solid var(--gold); border-bottom: none; border-radius: 14px 14px 0 0; }
+.maniqui { position: absolute; left: 50%; bottom: 0; height: 92%; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 20px 30px rgba(0,0,0,.6)); pointer-events: none; }
+.maniqui #cabezaZona { pointer-events: auto; cursor: grab; }
+#prendaImg { transition: opacity .35s; }
+.prob-flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--border); background: rgba(10,10,10,.7); color: var(--white); font-size: 2rem; line-height: 1; cursor: pointer; }
+.prob-flecha:hover { border-color: var(--gold); color: var(--gold); }
+.prob-flecha.izq { left: 18px; } .prob-flecha.der { right: 18px; }
+.prob-desliza { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: .7rem; letter-spacing: .25em; color: var(--gray); z-index: 3; pointer-events: none; }
+.probador-panel { max-width: 1100px; margin: 1.4rem auto 0; display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 1.2rem; align-items: center; }
+.prob-info { display: grid; gap: .2rem; }
+.prob-cat { font-size: .7rem; letter-spacing: .2em; color: var(--gold); }
+.prob-info strong { font-size: 1.15rem; }
+.prob-info b { color: var(--gold); font-size: 1.3rem; }
+.prob-cara { display: grid; gap: .5rem; }
+.prob-subir { cursor: pointer; justify-self: start; }
+.prob-ajuste { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; font-size: .8rem; color: var(--beige2); }
+.prob-ajuste[hidden] { display: none; }
+.prob-ajuste label { display: flex; align-items: center; gap: .5rem; }
+.prob-ajuste input[type=range] { accent-color: var(--gold); width: 130px; }
+.prob-quitar { background: none; border: none; color: var(--gray); text-decoration: underline; cursor: pointer; font: inherit; }
+.prob-privado, .prob-nota, .prob-tip { font-size: .75rem; color: var(--gray); }
+.prob-nota { grid-column: 1 / -1; text-align: center; }
+#probVer { border: none; cursor: pointer; font: inherit; white-space: nowrap; }
+@media (max-width: 900px) {
+  .probador { padding: 5rem 1rem 3rem; }
+  .probador-escena { --sep: 190px; height: 540px; }
+  .probador-panel { grid-template-columns: 1fr; text-align: center; }
+  .prob-subir { justify-self: center; }
+  .prob-ajuste { justify-content: center; }
+  .prob-flecha { width: 42px; height: 42px; font-size: 1.6rem; }
+  .pas-percha { width: 150px; height: 210px; left: -75px; top: -130px; }
+  .pas-percha img { height: 170px; }
+}
+.pas-percha.pasada { opacity: 0; pointer-events: none; }
+.pas-percha { transition: transform .75s cubic-bezier(.2,.7,.2,1), filter .4s, opacity .5s; }

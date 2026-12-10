@@ -25,6 +25,7 @@
     </a>
     <ul class="nav-links">
       <li><a href="#coleccion">Colección</a></li>
+      <li><a href="#probador">Probador</a></li>
       <li><a href="#nosotros">Nosotros</a></li>
       <li><a href="#contacto">Contacto</a></li>
       <li id="navCuenta"><a href="#registro" id="navCuentaTxt">Ingresar</a></li>
@@ -94,6 +95,82 @@
     </div>
 
     <div class="productos-grid" id="productosGrid"></div>
+  </section>
+
+  <!-- PROBADOR VIRTUAL -->
+  <section class="probador" id="probador">
+    <div class="seccion-header">
+      <p class="seccion-sub">— PRUÉBATELO SIN SALIR DE CASA —</p>
+      <h2>PROBADOR <span>VIRTUAL</span></h2>
+    </div>
+    <div class="probador-escena" id="probEscena">
+      <div class="pasillo" id="pasillo" aria-hidden="true"><div class="pasillo-mundo" id="pasilloMundo"></div></div>
+      <svg class="maniqui" id="maniqui" viewBox="0 0 300 640" role="img" aria-label="Modelo con la prenda elegida">
+        <defs>
+          <clipPath id="cpCorta"><path d="M128,110 C112,116 96,114 84,124 C72,134 70,150 68,172 L64,224 L93,230 L95,222 L97,300 C99,330 96,350 96,362 L204,362 C204,350 201,330 203,300 L205,222 L207,230 L236,224 L232,172 C230,150 228,134 216,124 C204,114 188,116 172,110 C166,123 134,123 128,110 Z"/></clipPath>
+          <clipPath id="cpLarga"><path d="M128,110 C112,116 96,114 84,124 C72,134 70,150 68,172 L59,300 C57,330 59,380 61,414 L88,416 C86,382 86,350 88,320 L94,222 L97,300 C99,330 96,350 96,362 L204,362 C204,350 201,330 203,300 L206,222 L212,320 C214,350 214,382 212,416 L239,414 C241,380 243,330 241,300 L232,172 C230,150 228,134 216,124 C204,114 188,116 172,110 C166,123 134,123 128,110 Z"/></clipPath>
+          <radialGradient id="piel" cx=".45" cy=".3" r=".8"><stop id="piel1" offset="0" stop-color="#e8cdb0"/><stop id="piel2" offset=".7" stop-color="#c9a582"/><stop id="piel3" offset="1" stop-color="#9c7a5c"/></radialGradient>
+          <linearGradient id="volumen" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".18" stop-color="#000" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset=".82" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+          <linearGradient id="volumenV" y1="0" y2="1" x1="0" x2="0"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+          <linearGradient id="jean" x1="0" x2="1"><stop offset="0" stop-color="#121722"/><stop offset=".5" stop-color="#2a3550"/><stop offset="1" stop-color="#121722"/></linearGradient>
+          <radialGradient id="difumina" cx=".5" cy=".48" r=".5"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+          <mask id="mCara"><ellipse cx="150" cy="58" rx="31" ry="39" fill="url(#difumina)"/></mask>
+          <filter id="suave" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+        </defs>
+        <ellipse cx="150" cy="622" rx="78" ry="9" fill="#000" opacity=".55"/>
+        <!-- piernas: jean -->
+        <path d="M98,350 C97,430 99,520 101,600 L141,602 C143,540 146,470 149,410 L151,410 C154,470 157,540 159,602 L199,600 C201,520 203,430 202,350 Z" fill="url(#jean)"/>
+        <path d="M124,380 C125,450 126,530 122,598 M176,380 C175,450 174,530 178,598" stroke="#0b0f18" stroke-width="1.2" fill="none" opacity=".6"/>
+        <path d="M98,350 L202,350 L202,362 L98,362 Z" fill="#1a2030"/>
+        <!-- zapatillas -->
+        <path d="M99,598 C96,612 104,620 128,620 C142,620 145,612 142,600 Z" fill="#e9e5dc"/>
+        <path d="M158,600 C155,612 158,620 172,620 C196,620 204,612 201,598 Z" fill="#e9e5dc"/>
+        <path d="M100,614 L142,614 M158,614 L200,614" stroke="#b9b2a3" stroke-width="3"/>
+        <!-- cuerpo (piel) -->
+        <path d="M138,104 C120,112 96,112 84,124 C72,134 70,150 68,172 L60,300 C58,330 60,380 62,415 C63,433 65,452 72,462 C80,469 87,457 85,441 C83,411 85,371 87,331 L93,222 L98,300 C100,320 98,336 100,350 L200,350 C202,336 200,320 202,300 L207,222 L213,331 C215,371 217,411 215,441 C213,457 220,469 228,462 C235,452 237,433 238,415 C240,380 242,330 240,300 L232,172 C230,150 228,134 216,124 C204,112 180,112 162,104 Z" fill="url(#piel)"/>
+        <path d="M138,82 L136,112 C142,118 158,118 164,112 L162,82 Z" fill="url(#piel)"/>
+        <path d="M138,104 C145,110 155,110 162,104" stroke="#7d5f45" stroke-opacity=".35" fill="none"/>
+        <!-- prenda -->
+        <g id="prenda">
+          <rect id="prendaFondo" x="40" y="100" width="220" height="330" fill="#1a1a1a" clip-path="url(#cpLarga)"/>
+          <image id="prendaImg" x="10" y="95" width="280" height="300" preserveAspectRatio="xMidYMid slice" clip-path="url(#cpLarga)"/>
+          <g id="prendaPliegues" clip-path="url(#cpLarga)" filter="url(#suave)" fill="none" stroke-linecap="round">
+            <path d="M100,150 C110,200 104,250 112,300" stroke="#000" stroke-opacity=".22" stroke-width="5"/>
+            <path d="M200,150 C190,200 196,250 188,300" stroke="#000" stroke-opacity=".22" stroke-width="5"/>
+            <path d="M120,330 C140,322 160,322 180,330" stroke="#000" stroke-opacity=".2" stroke-width="4"/>
+            <path d="M76,190 C74,240 70,280 70,320" stroke="#000" stroke-opacity=".25" stroke-width="4"/>
+            <path d="M224,190 C226,240 230,280 230,320" stroke="#000" stroke-opacity=".25" stroke-width="4"/>
+            <path d="M150,130 C150,200 150,260 150,330" stroke="#fff" stroke-opacity=".08" stroke-width="10"/>
+          </g>
+          <rect id="prendaSombra" x="40" y="100" width="220" height="330" fill="url(#volumen)" clip-path="url(#cpLarga)"/>
+          <rect id="prendaSombraV" x="40" y="100" width="220" height="330" fill="url(#volumenV)" clip-path="url(#cpLarga)"/>
+          <path id="prendaBorde" d="M128,110 C112,116 96,114 84,124 C72,134 70,150 68,172 L59,300 C57,330 59,380 61,414 L88,416 C86,382 86,350 88,320 L94,222 L97,300 C99,330 96,350 96,362 L204,362 C204,350 201,330 203,300 L206,222 L212,320 C214,350 214,382 212,416 L239,414 C241,380 243,330 241,300 L232,172 C230,150 228,134 216,124 C204,114 188,116 172,110 C166,123 134,123 128,110 Z" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="1.5"/>
+          <path d="M128,110 C134,123 166,123 172,110" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3"/>
+        </g>
+        <!-- cabeza -->
+        <path d="M118,58 C116,64 118,72 121,74 M182,58 C184,64 182,72 179,74" stroke="#9c7a5c" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+        <ellipse id="cabezaBase" cx="150" cy="58" rx="31" ry="39" fill="url(#piel)"/>
+        <image id="caraImg" mask="url(#mCara)" preserveAspectRatio="xMidYMid slice"/>
+        <ellipse id="cabezaZona" cx="150" cy="58" rx="31" ry="39" fill="transparent" stroke="rgba(200,169,110,.0)" stroke-width="1.5"/>
+      </svg>
+      <button class="prob-flecha izq" id="probPrev" type="button" aria-label="Prenda anterior">‹</button>
+      <button class="prob-flecha der" id="probNext" type="button" aria-label="Prenda siguiente">›</button>
+      <p class="prob-desliza">◂ DESLIZA PARA CAMBIAR DE PRENDA ▸</p>
+    </div>
+    <div class="probador-panel">
+      <div class="prob-info"><span class="prob-cat" id="probCat"></span><strong id="probNombre"></strong><b id="probPrecio"></b></div>
+      <div class="prob-cara">
+        <label class="btn-secondary prob-subir">📷 Subir foto de tu cara<input type="file" id="probFoto" accept="image/*" capture="user" hidden/></label>
+        <div class="prob-ajuste" id="probAjuste" hidden>
+          <label>Tamaño <input type="range" id="probZoom" min="60" max="260" value="120"/></label>
+          <span class="prob-tip">Arrastra la cara sobre la cabeza para acomodarla.</span>
+          <button class="prob-quitar" id="probQuitar" type="button">Quitar foto</button>
+        </div>
+        <p class="prob-privado">🔒 Tu foto no se sube a internet: se queda solo en tu dispositivo.</p>
+      </div>
+      <button class="btn-primary" id="probVer" type="button">Ver y agregar al carrito →</button>
+      <p class="prob-nota">Vista aproximada para que te hagas una idea; el color y el corte reales pueden variar un poco.</p>
+    </div>
   </section>
 
   <!-- NOSOTROS -->
@@ -251,6 +328,15 @@
           <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.6 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
           Continuar con Google
         </button>
+        <div class="reg-o"><span>o con tu correo</span></div>
+        <form id="regCorreo" autocomplete="on" novalidate>
+          <label>Correo o usuario <input id="rcCorreo" autocomplete="username" maxlength="120" required placeholder="tucorreo@gmail.com"/></label>
+          <label>Contraseña <input id="rcClave" type="password" autocomplete="current-password" maxlength="128" required/></label>
+          <label id="rcClave2Box" hidden>Repite la contraseña <input id="rcClave2" type="password" autocomplete="new-password" maxlength="128"/></label>
+          <input id="rcWeb" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+          <button class="btn-agregar" type="submit" id="rcBtn">INGRESAR</button>
+          <a href="#" class="reg-olvido" id="rcOlvido">¿Olvidaste tu contraseña?</a>
+        </form>
         <p class="reg-cambio" id="regCambio"></p>
         <p class="reg-legal">Al registrarte aceptas los <a href="terminos.html" target="_blank">Términos</a> y la <a href="privacidad.html" target="_blank">Política de privacidad</a>.</p>
         <p class="reg-err" id="regErr1"></p>
@@ -346,6 +432,7 @@
   <script src="firebase-config.js"></script>
   <script src="vyj-firebase.js"></script>
   <script src="script.js"></script>
+  <script src="probador.js"></script>
   <script src="cuenta.js"></script>
 </body>
 </html>

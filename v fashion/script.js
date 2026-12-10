@@ -262,6 +262,7 @@ function pintarCatalogo() {
   }).join("") || '<p class="carrito-vacio">Pronto subiremos nuevos productos.</p>';
   grid.querySelectorAll(".prod-card").forEach(vincularTarjeta);
   const st = document.getElementById("statDisenos"); if (st) st.textContent = ids.length;
+  if (window.probadorActualizar) window.probadorActualizar();
 }
 document.getElementById("productosGrid").addEventListener("click", (e) => {
   const b = e.target.closest("[data-ver]"); if (b) abrirModal(b.dataset.ver);

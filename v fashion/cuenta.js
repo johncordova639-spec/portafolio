@@ -47,16 +47,22 @@
       linea("✦ Completa tu registro", "Solo falta tu nombre y tu WhatsApp para activar tus descuentos.");
       b.textContent = "Completar →"; b.dataset.modo = "completar"; b2.textContent = "Cerrar sesión"; b2.dataset.modo = "salir";
     } else {
-      linea("✦ Regístrate y accede a descuentos", "Crea tu cuenta gratis con Google y recibe precios especiales en tus pedidos. ¿Ya te registraste? Ingresa con la misma cuenta.");
+      linea("✦ Regístrate y accede a descuentos", "Crea tu cuenta gratis con Google o con tu correo y recibe precios especiales. ¿Ya tienes cuenta? Ingresa con tu correo y contraseña.");
       b.textContent = "Registrarme →"; b.dataset.modo = "entrar"; b2.textContent = "Ya tengo cuenta · Ingresar"; b2.dataset.modo = "ingresar";
     }
     $("#navAdmin").hidden = !estado.admin;
     $("#navCuentaTxt").textContent = estado.user ? "Mi cuenta" : "Ingresar";
   }
+  let modoIngresar = true;
   function paso1(ingresar) {
+    modoIngresar = !!ingresar;
     $("#regPaso1").hidden = false; $("#regPaso2").hidden = true; $("#regErr1").textContent = "";
+    $("#rcClave2Box").hidden = modoIngresar; $("#rcOlvido").hidden = !modoIngresar;
+    $("#rcBtn").textContent = modoIngresar ? "INGRESAR" : "CREAR MI CUENTA";
+    $("#rcClave").autocomplete = modoIngresar ? "current-password" : "new-password";
+    $("#rcCorreo").placeholder = modoIngresar ? "Tu correo o usuario" : "tucorreo@gmail.com";
     $("#regTitulo").textContent = ingresar ? "INGRESA A TU CUENTA" : "CREA TU CUENTA";
-    $("#regSub").innerHTML = ingresar ? "Entra con la <strong>misma cuenta de Google</strong> con la que te registraste." : "Regístrate para acceder a <strong>descuentos exclusivos</strong> en tus pedidos.";
+    $("#regSub").innerHTML = ingresar ? "Entra con tu <strong>correo y contraseña</strong> o con tu cuenta de Google." : "Regístrate con Google o con tu correo para acceder a <strong>descuentos exclusivos</strong>.";
     $("#regCambio").innerHTML = ingresar ? '¿Aún no tienes cuenta? <a href="#" data-cambio="registro">Regístrate</a>' : '¿Ya tienes cuenta? <a href="#" data-cambio="ingresar">Ingresa</a>';
     abrir();
   }
@@ -88,6 +94,46 @@
       if (/popup-blocked|operation-not-supported/.test(err.code)) { try { await auth.signInWithRedirect(prov); return; } catch (e2) { err = e2; } }
       if (!/popup-closed|cancelled-popup/.test(err.code)) $("#regErr1").textContent = /too-many/.test(err.code) ? "Demasiados intentos. Espera unos minutos." : "No se pudo entrar con Google. Inténtalo de nuevo.";
     }
+  });
+
+  // ---------- Correo (o usuario) y contraseña ----------
+  const DOMINIO_ADMIN = "vyjconfecciones.app"; // el administrador entra con su usuario (ej. moises12)
+  const MSG = {
+    "auth/invalid-credential": "Correo/usuario o contraseña incorrectos.", "auth/wrong-password": "Correo/usuario o contraseña incorrectos.",
+    "auth/user-not-found": "Correo/usuario o contraseña incorrectos.", "auth/invalid-email": "Escribe un correo válido.",
+    "auth/email-already-in-use": "Ese correo ya tiene cuenta: usa «Ya tengo cuenta · Ingresar».",
+    "auth/weak-password": "La contraseña es muy débil (mínimo 8 caracteres).", "auth/too-many-requests": "Demasiados intentos. Espera unos minutos.",
+    "auth/network-request-failed": "Sin conexión. Inténtalo de nuevo.",
+  };
+  $("#regCorreo").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#regErr1"); err.textContent = "";
+    if ($("#rcWeb").value) return; // trampa para bots
+    let u = $("#rcCorreo").value.trim().toLowerCase();
+    const clave = $("#rcClave").value;
+    if (!u || !clave) { err.textContent = "Escribe tu correo y tu contraseña."; return; }
+    if (!u.includes("@")) {
+      if (!modoIngresar) { err.textContent = "Para crear tu cuenta escribe tu correo electrónico."; return; }
+      u = `${u}@${DOMINIO_ADMIN}`;
+    }
+    if (!modoIngresar) {
+      if (clave.length < 8 || !/[a-z]/i.test(clave) || !/[0-9]/.test(clave)) { err.textContent = "La contraseña debe tener al menos 8 caracteres, con letras y números."; return; }
+      if (clave !== $("#rcClave2").value) { err.textContent = "Las contraseñas no coinciden."; return; }
+    }
+    $("#rcBtn").disabled = true;
+    try {
+      if (modoIngresar) await auth.signInWithEmailAndPassword(u, clave);
+      else await auth.createUserWithEmailAndPassword(u, clave);
+      $("#rcClave").value = ""; $("#rcClave2").value = "";
+    } catch (e2) { err.textContent = MSG[e2.code] || "No se pudo completar. Inténtalo de nuevo."; }
+    finally { $("#rcBtn").disabled = false; }
+  });
+  $("#rcOlvido").addEventListener("click", async (e) => {
+    e.preventDefault();
+    const err = $("#regErr1"), u = $("#rcCorreo").value.trim().toLowerCase();
+    if (!u.includes("@") || u.endsWith("@" + DOMINIO_ADMIN)) { err.textContent = "Escribe arriba el correo con el que te registraste."; return; }
+    try { await auth.sendPasswordResetEmail(u); } catch (e2) { /* misma respuesta exista o no la cuenta */ }
+    err.textContent = "Si ese correo tiene cuenta, te llegó un enlace para crear una nueva contraseña (revisa también no deseado).";
   });
 
   $("#regPaso2").addEventListener("submit", async (e) => {
