@@ -35,7 +35,10 @@
 
   function pintarCta() {
     const t = $("#regTexto"), b = $("#btnRegistro");
-    if (estado.user && estado.perfil) {
+    if (estado.admin) {
+      t.innerHTML = "<strong>✦ Sesión de administrador</strong><span>Desde el panel subes productos, cambias precios y fijas el descuento para clientes.</span>";
+      b.textContent = "Ir al panel →"; b.dataset.modo = "panel";
+    } else if (estado.user && estado.perfil) {
       const d = estado.descuento;
       t.innerHTML = "";
       const s1 = document.createElement("strong"); s1.textContent = `✦ Hola, ${estado.perfil.nombre.split(" ")[0]}`;
@@ -60,6 +63,7 @@
   $("#btnRegistro").addEventListener("click", () => {
     const modo = $("#btnRegistro").dataset.modo;
     if (modo === "salir") { auth.signOut(); return; }
+    if (modo === "panel") { location.href = "admin.html"; return; }
     $("#regErr1").textContent = ""; $("#regErr2").textContent = "";
     if (modo === "completar") mostrarPaso2(); else { $("#regPaso1").hidden = false; $("#regPaso2").hidden = true; }
     abrir();
