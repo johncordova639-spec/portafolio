@@ -53,14 +53,18 @@ const dinero = (n) => "$" + Number(n).toFixed(2);
 const dot  = document.getElementById("cursorDot");
 const ring = document.getElementById("cursorRing");
 
+// Movimiento suave con requestAnimationFrame (sin recalcular la página en cada movimiento)
+let mx = -100, my = -100, rx = -100, ry = -100, cursorActivo = false;
 document.addEventListener("mousemove", (e) => {
-  dot.style.left  = e.clientX + "px";
-  dot.style.top   = e.clientY + "px";
-  setTimeout(() => {
-    ring.style.left = e.clientX + "px";
-    ring.style.top  = e.clientY + "px";
-  }, 60);
-});
+  mx = e.clientX; my = e.clientY;
+  if (!cursorActivo) { cursorActivo = true; requestAnimationFrame(moverCursor); }
+}, { passive: true });
+function moverCursor() {
+  rx += (mx - rx) * 0.25; ry += (my - ry) * 0.25;
+  dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+  ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+  if (Math.abs(mx - rx) > 0.3 || Math.abs(my - ry) > 0.3) requestAnimationFrame(moverCursor); else cursorActivo = false;
+}
 
 document.addEventListener("mousedown", () => {
   dot.classList.add("clicking");
@@ -98,7 +102,7 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-for (let i = 0; i < 60; i++) {
+for (let i = 0; i < (window.innerWidth < 700 ? 18 : 32); i++) {
   particles.push({
     x: Math.random() * window.innerWidth,
     y: Math.random() * window.innerHeight,
@@ -109,7 +113,11 @@ for (let i = 0; i < 60; i++) {
   });
 }
 
-function drawParticles() {
+let ultimoCuadro = 0;
+function drawParticles(t) {
+  requestAnimationFrame(drawParticles);
+  if (document.hidden || t - ultimoCuadro < 33) return; // ~30 cuadros por segundo y nada si la pestaña no se ve
+  ultimoCuadro = t;
   ctx.clearRect(0, 0, W, H);
   particles.forEach((p) => {
     ctx.beginPath();
@@ -121,9 +129,8 @@ function drawParticles() {
     if (p.x < 0 || p.x > W) p.dx *= -1;
     if (p.y < 0 || p.y > H) p.dy *= -1;
   });
-  requestAnimationFrame(drawParticles);
 }
-drawParticles();
+requestAnimationFrame(drawParticles);
 
 // ============================================================
 // CARDS 3D — EFECTO MOUSE
@@ -160,7 +167,10 @@ function vincularTarjeta(card) {
 // ============================================================
 const heroCards = document.getElementById("heroCards");
 if (heroCards) {
+  let parTick = false;
   document.addEventListener("mousemove", (e) => {
+    if (parTick || window.scrollY > window.innerHeight) return; // solo cuando la portada se ve
+    parTick = true; requestAnimationFrame(() => { parTick = false; });
     const cx = window.innerWidth  / 2;
     const cy = window.innerHeight / 2;
     const dx = (e.clientX - cx) / cx;
